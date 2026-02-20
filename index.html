@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Count Out Loud Pro</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      margin-top: 40px;
+      background: linear-gradient(to right, #667eea, #764ba2);
+      color: white;
+    }
+
+    .container {
+      background: white;
+      color: black;
+      width: 350px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    input[type="number"] {
+      padding: 8px;
+      margin: 5px;
+      width: 120px;
+      font-size: 16px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .start {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .stop {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .interval-display {
+      font-weight: bold;
+      margin-top: 10px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Count Out Loud</h1>
+
+<div class="container">
+
+  <input type="number" id="start" placeholder="Start">
+  <input type="number" id="end" placeholder="End">
+  
+  <p>Time Interval (Seconds)</p>
+  
+  <input type="range" id="intervalSlider" min="1" max="100" value="1">
+  <div class="interval-display">
+    Selected: <span id="intervalValue">1</span> sec
+  </div>
+
+  <button class="start" onclick="startCounting()">Start</button>
+  <button class="stop" onclick="stopCounting()">Stop</button>
+
+</div>
+
+<script>
+let counting = false;
+
+const slider = document.getElementById("intervalSlider");
+const intervalValue = document.getElementById("intervalValue");
+
+slider.oninput = function() {
+  intervalValue.textContent = this.value;
+}
+
+function speak(text) {
+  let speech = new SpeechSynthesisUtterance(text);
+  speech.rate = 1;
+  window.speechSynthesis.speak(speech);
+}
+
+async function startCounting() {
+  let start = parseInt(document.getElementById("start").value);
+  let end = parseInt(document.getElementById("end").value);
+  let interval = parseInt(slider.value) * 1000;
+
+  counting = true;
+
+  for (let i = start; i <= end; i++) {
+    if (!counting) break;
+    speak(i.toString());
+    await new Promise(resolve => setTimeout(resolve, interval));
+  }
+}
+
+function stopCounting() {
+  counting = false;
+  window.speechSynthesis.cancel();
+}
+</script>
+
+</body>
+</html>
